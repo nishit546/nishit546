@@ -1,0 +1,119 @@
+{
+  "username": "nishit546",
+  "name": "Nishit Doshi",
+  "role": "Full stack developer who builds cinematic portfolio sites",
+  "location": "Ahmedabad, Gujarat",
+  "photo": "profile/photo.png",
+  "about": [
+    {
+      "message": "Building apps and websites",
+      "date": "2026-12"
+    },
+    {
+      "message": "learning NextJs",
+      "date": "2026-11"
+    },
+    {
+      "message": "shipped Zygene last month",
+      "date": "2026-11"
+    },
+    {
+      "message": "started coding from August 2025",
+      "date": "2025-08"
+    }
+  ],
+  "stack": [
+    { "name": "C", "icon": "siC" },
+    { "name": "C++", "icon": "siCplusplus" },
+    { "name": "JavaScript", "icon": "siJavascript" },
+    { "name": "TypeScript", "icon": "siTypescript" },
+    { "name": "HTML5", "icon": "siHtml5" },
+    { "name": "CSS3", "icon": "siCss" },
+    { "name": "React.js", "icon": "siReact" },
+    { "name": "Next.js", "icon": "siNextdotjs" },
+    { "name": "React Native", "icon": "siReact" },
+    { "name": "Expo", "icon": "siExpo" },
+    { "name": "Node.js", "icon": "siNodedotjs" },
+    { "name": "Express.js", "icon": "siExpress" },
+    { "name": "FastAPI", "icon": "siFastapi" },
+    { "name": "MongoDB", "icon": "siMongodb" },
+    { "name": "PostgreSQL", "icon": "siPostgresql" },
+    { "name": "Git & GitHub", "icon": "siGithub" }
+  ],
+  "projects": [
+    {
+      "name": "LedgerIQ",
+      "url": "https://github.com/nishit546/LedgerIQ",
+      "description": "An AI-powered expense management platform that extracts receipt data, detects duplicate transactions and generates professional financial reports.",
+      "language": "TypeScript",
+      "tags": ["Artificial Intelligence", "FinTech", "Full Stack"]
+    },
+    {
+      "name": "ZyGene",
+      "url": "https://github.com/nishit546/ZyGene",
+      "description": "A crop lifecycle management platform that enables farmers and breeders to monitor agricultural activities from seed selection to harvest.",
+      "language": "JavaScript",
+      "tags": ["React Native", "AgriTech", "PostgreSQL"]
+    },
+    {
+      "name": "TraceOS",
+      "url": "https://github.com/nishit546/TraceOS",
+      "description": "An AI-powered incident response platform that analyzes system logs and assists developers in diagnosing technical failures.",
+      "language": "Python",
+      "tags": ["Artificial Intelligence", "DevOps", "Automation"]
+    },
+    {
+      "name": "SmartPark",
+      "url": "https://github.com/nishit546/SmartPark",
+      "description": "A smart parking and valet management platform designed to streamline parking reservations and vehicle management.",
+      "language": "JavaScript",
+      "tags": ["React", "Full Stack", "Smart Mobility"]
+    }
+  ],
+  "links": [
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "handle": "@_nishit222",
+      "url": "https://www.instagram.com/_nishit222/",
+      "icon": "siInstagram"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "handle": "nishit-doshi",
+      "url": "https://www.linkedin.com/in/nishit-doshi-423686390/",
+      "icon": "linkedin"
+    },
+    {
+      "id": "portfolio",
+      "label": "Portfolio",
+      "handle": "doshinishit.in",
+      "url": "https://www.doshinishit.in/",
+      "icon": "portfolio"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "handle": "nishit.g.doshi.cg@gmail.com",
+      "url": "mailto:nishit.g.doshi.cg@gmail.com",
+      "icon": "siGmail"
+    }
+  ],
+  "colors": {
+    "light": {
+      "card": "#FBF3EC",
+      "border": "#EAD3CC",
+      "text": "#1E0B0C",
+      "secondaryText": "#7A5E5A",
+      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+    },
+    "dark": {
+      "card": "#140A0B",
+      "border": "#2E1A1C",
+      "text": "#FBF3EC",
+      "secondaryText": "#A98F8B",
+      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+    }
+  }
+}
