@@ -51,7 +51,7 @@
 <rect class="drop-b" x="53" y="134" width="46" height="14" rx="3" fill="#E1141A" style="animation-delay:0.42s" />
 <rect class="drop-b" x="53" y="116" width="46" height="14" rx="3" fill="#9A0B10" style="animation-delay:0.48s" />
 <rect class="drop-b" x="53" y="98" width="46" height="14" rx="3" fill="#9A0B10" style="animation-delay:0.54s" />
-          <text class="num-pop" x="76" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#1E0B0C" style="animation-delay:0.68s">2335</text>
+          <text class="num-pop" x="76" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#1E0B0C" style="animation-delay:0.68s">2336</text>
           <text x="76" y="306" text-anchor="middle" font-size="13" fill="#7A5E5A">Commits</text>
         </g>
       
