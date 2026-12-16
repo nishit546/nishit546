@@ -102,7 +102,7 @@ export async function renderHeaderCard(config, portraitGrid, theme, mode) {
   }
 
   const handleText = `@${config.username}`;
-  const roleLines = wrapLines(config.role, 54).slice(0, 2);
+  const roleLines = wrapLines(config.role, 45).slice(0, 2);
   const locText = config.location;
 
   const regularChars = `${handleText}${locText}`;
@@ -119,10 +119,10 @@ export async function renderHeaderCard(config, portraitGrid, theme, mode) {
 
   const locY = roleY + roleLines.length * 28 + 26;
   const pinSvg = `
-    <g class="meta-in" transform="translate(${nX0}, ${locY - 14})">
+    <g transform="translate(${nX0}, ${locY - 14})"><g class="meta-in">
       <rect x="2" y="1" width="12" height="12" rx="2.5" fill="none" stroke="${theme.squares[3]}" stroke-width="1.8" />
       <rect x="6" y="5" width="4" height="4" rx="1" fill="${theme.squares[3]}" />
-    </g>`;
+    </g></g>`;
 
   const css = `
     ${fontCss}
@@ -176,6 +176,7 @@ export async function renderHeaderCard(config, portraitGrid, theme, mode) {
   `;
 
   return wrapSvg({
+    startWithBuild: true,
     width,
     height,
     title: `${config.name} — ${config.role}`,
@@ -280,7 +281,7 @@ export async function renderStackCard(config, theme, mode) {
   const cols = 8;
   const rows = Math.ceil(items.length / cols);
   const tileW = 134;
-  const tileH = 104;
+  const tileH = tileW;
   const gap = 14;
   const x0 = (width - (cols * tileW + (cols - 1) * gap)) / 2;
   const y0 = 72;
@@ -303,7 +304,7 @@ export async function renderStackCard(config, theme, mode) {
 
       const iconMarkup = renderIconSvg(item.icon, {
         x: x + tileW / 2 - 15,
-        y: y + 20,
+        y: y + 33,
         size: 30,
         color: iconColor,
       });
@@ -312,7 +313,7 @@ export async function renderStackCard(config, theme, mode) {
         <g class="s-tile" style="animation-delay:${delay}s;transform-origin:${x + tileW / 2}px ${y + tileH / 2}px">
           <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="8" fill="${theme.squares[0]}" fill-opacity="0.45" stroke="${theme.border}" stroke-width="1.2" />
           ${iconMarkup}
-          <text x="${x + tileW / 2}" y="${y + 78}" text-anchor="middle" font-size="12" fill="${theme.text}">${escXml(item.name)}</text>
+          <text x="${x + tileW / 2}" y="${y + 96}" text-anchor="middle" font-size="12" fill="${theme.text}">${escXml(item.name)}</text>
         </g>
       `;
     })

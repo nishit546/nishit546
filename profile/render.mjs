@@ -12,7 +12,7 @@ import {
 } from './lib/cards-data.mjs';
 import { renderAboutCard, renderHeaderCard, renderStackCard } from './lib/cards-top.mjs';
 import { buildPortraitGrid } from './lib/portrait.mjs';
-import { getSampleData } from './lib/sample-data.mjs';
+import { leetCard } from './lib/cards-leetcode.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -21,21 +21,22 @@ const DATA_PATH = path.join(__dirname, 'data', 'github.json');
 const CARDS_DIR = path.join(__dirname, 'cards');
 const README_PATH = path.join(ROOT, 'README.md');
 
-async function loadData(username) {
+async function loadData(username, file=DATA_PATH) {
   try {
-    const raw = await fs.readFile(DATA_PATH, 'utf8');
+    const raw = await fs.readFile(file, 'utf8');
     const parsed = JSON.parse(raw);
-    return { ...parsed, isSample: false };
+    return parsed?.username === username ? parsed : {};
   } catch {
-    return getSampleData(username);
+    return {};
   }
 }
 
 function pictureTag(name, alt, width) {
-  return `<img src="profile/cards/${name}-dark.svg" alt="${alt}" width="${width}" />`;
+  return `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg"><img src="profile/cards/${name}-light.svg" alt="${alt}" width="${width}" /></picture>`;
 }
 
 function buildReadme(config) {
+  const lc = (kind,alt,width='100%') => `<a href="https://leetcode.com/u/${config.leetcode.username}/">${pictureTag('leetcode-'+kind,alt,width)}</a>`;
   const projects = config.projects ?? [];
   const links = config.links ?? [];
 
@@ -75,6 +76,19 @@ ${pictureTag('streak', `${config.username} contribution streak`, '100%')}
 </p>
 
 <p align="center">
+${lc('heading','Competitive programming on LeetCode')}
+</p>
+
+<p align="center">
+${lc('problems','LeetCode problems solved by difficulty','49%')}
+${lc('contests','LeetCode contest rating history','49%')}
+</p>
+
+<p align="center">
+${lc('activity','LeetCode submissions over the last 365 days')}
+</p>
+
+<p align="center">
 ${pictureTag('projects-heading', 'Featured Projects', '100%')}
 </p>
 
@@ -93,6 +107,7 @@ ${pictureTag('footer', 'git push origin main — Everything up-to-date', '100%')
 async function main() {
   const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
   const data = await loadData(config.username);
+  const leet = await loadData(config.leetcode.username,path.join(__dirname,'data','leetcode.json'));
   const portraitGrid = await buildPortraitGrid(path.join(ROOT, config.photo), 40);
 
   await fs.mkdir(CARDS_DIR, { recursive: true });
@@ -101,6 +116,9 @@ async function main() {
   for (const mode of ['light', 'dark']) {
     const theme = config.colors[mode];
 
+    for (const kind of ['heading','problems','contests','activity']) {
+      jobs.push(leetCard(kind,leet,theme,config.leetcode).then(svg=>({file:`leetcode-${kind}-${mode}.svg`,svg})));
+    }
     jobs.push(
       renderHeaderCard(config, portraitGrid, theme, mode).then((svg) => ({
         file: `header-${mode}.svg`,
@@ -157,12 +175,12 @@ async function main() {
 
   const results = await Promise.all(jobs);
   await Promise.all(
-    results.map(({ file, svg }) => fs.writeFile(path.join(CARDS_DIR, file), svg, 'utf8'))
+    results.map(({ file, svg }) => fs.writeFile(path.join(CARDS_DIR, file), svg.replace(/[ \t]+$/gm, ''), 'utf8'))
   );
 
   await fs.writeFile(README_PATH, buildReadme(config), 'utf8');
   console.log(
-    `Rendered ${results.length} SVG cards (${data.isSample ? 'sample data' : 'live GitHub data'}) and updated README.md`
+    `Rendered ${results.length} SVG cards (${data.fetchedAt ?? 'GitHub unavailable'}) and updated README.md`
   );
 }
 

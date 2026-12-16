@@ -27,7 +27,7 @@ function renderColumn(config, mode) {
   const linkRow = links
     .map(
       (l) =>
-        `<a href="${l.url}" target="_blank" rel="noreferrer" style="width:23.5%;display:inline-block"><img src="/cards/link-${l.id}-${mode}.svg" alt="${l.label}" style="width:100%;display:block" /></a>`
+        `<a href="${l.url}" target="_blank" rel="noreferrer" style="width:23%;display:inline-block"><img src="/cards/link-${l.id}-${mode}.svg" alt="${l.label}" style="width:100%;display:block" /></a>`
     )
     .join('');
 
@@ -43,6 +43,7 @@ function renderColumn(config, mode) {
           <img src="/cards/languages-${mode}.svg" alt="Languages" style="width:49%" />
         </div>
         <img src="/cards/streak-${mode}.svg" alt="Streak" class="full" />
+        ${[['heading'],['problems','contests'],['activity']].map(row=>`<div class="row">${row.map(k=>`<a style="width:${row.length===1?100:49}%" href="https://leetcode.com/u/${config.leetcode.username}/"><img class="full" src="/cards/leetcode-${k}-${mode}.svg" alt="LeetCode ${k}"></a>`).join('')}</div>`).join('')}
         <img src="/cards/projects-heading-${mode}.svg" alt="Projects Heading" class="full" />
         ${projectRows.join('\n')}
         <div class="row">${linkRow}</div>

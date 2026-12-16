@@ -66,7 +66,13 @@ export function escXml(str) {
     .replace(/'/g, '&apos;');
 }
 
-export function wrapSvg({ width, height, title, css, body, theme }) {
+export function wrapSvg({ width, height, title, css, body, theme, startWithBuild = false }) {
+  // Browsers defer offscreen image animation. Enter the hold phase on first paint.
+  if (!startWithBuild) {
+    css = css.replaceAll('12s ', '12s -4s ');
+    body = body.replace(/animation-delay:([\d.]+)s/g, (_, delay) =>
+      'animation-delay:' + (Number(delay) - 4).toFixed(3) + 's');
+  }
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escXml(title)}">
   <title>${escXml(title)}</title>
@@ -78,8 +84,6 @@ export function wrapSvg({ width, height, title, css, body, theme }) {
       *, *::before, *::after {
         animation: none !important;
         transition: none !important;
-        opacity: 1 !important;
-        transform: none !important;
         stroke-dashoffset: 0 !important;
       }
     }

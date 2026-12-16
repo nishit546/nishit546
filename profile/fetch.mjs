@@ -44,7 +44,8 @@ query($login: String!, $cursor: String) {
       nodes {
         name
         stargazerCount
-        languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+        languages(first: 100, orderBy: { field: SIZE, direction: DESC }) {
+          pageInfo { hasNextPage }
           edges {
             size
             node {
@@ -61,6 +62,7 @@ query($login: String!, $cursor: String) {
 
 async function graphql(token, query, variables) {
   const res = await fetch('https://api.github.com/graphql', {
+    signal: AbortSignal.timeout(20000),
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -71,8 +73,7 @@ async function graphql(token, query, variables) {
   });
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`GitHub GraphQL HTTP ${res.status}: ${text}`);
+    throw new Error(`GitHub HTTP ${res.status}`);
   }
 
   const json = await res.json();
@@ -176,12 +177,14 @@ async function loadDotEnv() {
   }
 }
 
-async function main() {
+import { fetchLeetCode, count, check } from './lib/leetcode.mjs';
+
+async function github() {
   await loadDotEnv();
   const token = (process.env.PROFILE_TOKEN || process.env.GITHUB_TOKEN)?.trim();
   if (!token) {
-    console.log('PROFILE_TOKEN is not set. Skipping fetch; render.mjs will use sample data.');
-    process.exit(0);
+    console.log('Set GITHUB_TOKEN or PROFILE_TOKEN for GitHub. Keeping any cached data.');
+    return;
   }
 
   const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
@@ -201,6 +204,49 @@ async function main() {
     if (!userMeta) {
       userMeta = user;
     }
+    const page = user.repositories;
+    check(
+      count(page.totalCount) &&
+        Array.isArray(page.nodes) &&
+        typeof page.pageInfo.hasNextPage === 'boolean',
+    );
+    check(!page.pageInfo.hasNextPage || (page.pageInfo.endCursor && page.pageInfo.endCursor !== cursor));
+    for (const repo of page.nodes) {
+      check(count(repo.stargazerCount));
+      let info = repo.languages.pageInfo;
+      while (info.hasNextPage) {
+        check(info.endCursor);
+        const next = await graphql(
+          token,
+          `
+            query ($login: String!, $name: String!, $after: String!) {
+              repository(owner: $login, name: $name) {
+                languages(first: 100, after: $after, orderBy: { field: SIZE, direction: DESC }) {
+                  pageInfo {
+                    hasNextPage
+                    endCursor
+                  }
+                  edges {
+                    size
+                    node {
+                      name
+                      color
+                    }
+                  }
+                }
+              }
+            }
+          `,
+          { login, name: repo.name, after: info.endCursor },
+        );
+        const more = next.repository.languages;
+        check(more.edges.length && more.pageInfo.endCursor !== info.endCursor);
+        repo.languages.edges.push(...more.edges);
+        info = more.pageInfo;
+      }
+      check(info.hasNextPage === false);
+      for (const edge of repo.languages.edges) check(count(edge.size) && edge.node.name);
+    }
     allRepos.push(...(user.repositories?.nodes ?? []));
     hasNextPage = Boolean(user.repositories?.pageInfo?.hasNextPage);
     cursor = user.repositories?.pageInfo?.endCursor ?? null;
@@ -208,14 +254,35 @@ async function main() {
 
   const cc = userMeta.contributionsCollection;
   const calendar = cc.contributionCalendar;
+  check(allRepos.length === userMeta.repositories.totalCount);
+  check(
+    [
+      cc.totalCommitContributions,
+      cc.totalPullRequestContributions,
+      cc.totalIssueContributions,
+      userMeta.followers.totalCount,
+      calendar.totalContributions,
+    ].every(count),
+  );
+  const days = calendar.weeks.flatMap((w) => w.contributionDays);
+  check(
+    days.length >= 365 &&
+      days.every(
+        (d, i) =>
+          count(d.contributionCount) &&
+          Number.isFinite(Date.parse(d.date)) &&
+          (!i || Date.parse(d.date) - Date.parse(days[i - 1].date) === 86400000),
+      ),
+  );
   const { currentStreak, longestStreak } = computeStreaks(calendar.weeks);
+  check(new Set(allRepos.map((r) => r.name)).size === allRepos.length);
   const totalStars = allRepos.reduce((sum, r) => sum + (r.stargazerCount ?? 0), 0);
 
   const payload = {
     fetchedAt: new Date().toISOString(),
     username: login,
     stats: {
-      commits: (cc.totalCommitContributions ?? 0) + (cc.restrictedContributionsCount ?? 0),
+      commits: cc.totalCommitContributions,
       prs: cc.totalPullRequestContributions ?? 0,
       issues: cc.totalIssueContributions ?? 0,
       stars: totalStars,
@@ -232,11 +299,23 @@ async function main() {
   };
 
   await fs.mkdir(OUT_DIR, { recursive: true });
-  await fs.writeFile(OUT_PATH, JSON.stringify(payload, null, 2), 'utf8');
+  await fs.writeFile(OUT_PATH + '.tmp', JSON.stringify(payload, null, 2), 'utf8');
+  await fs.rename(OUT_PATH + '.tmp', OUT_PATH);
   console.log(`Saved GitHub data for ${login} to ${path.relative(ROOT, OUT_PATH)}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
+const config = JSON.parse(await fs.readFile(CONFIG_PATH));
+await fs.mkdir(OUT_DIR, { recursive: true });
+const results = await Promise.allSettled([
+  github(),
+  fetchLeetCode(config.leetcode, path.join(OUT_DIR, 'leetcode.json'), computeStreaks),
+]);
+results.forEach((r, i) => {
+  if (r.status === 'rejected')
+    console.warn(
+      ['GitHub', 'LeetCode'][i],
+      'update failed. Keeping cache.',
+      r.reason.name,
+      r.reason.message.match(/HTTP \d+/)?.[0] ?? '',
+    );
 });
